@@ -1095,27 +1095,6 @@
         "/assets/images/prodotti/68e86d3f-177e-47b5-bc36-3f7c77fc96f6.webp",
         "/assets/images/prodotti/1e3d8ccb-fd13-43c4-972b-f5978910ceae.webp"
       ]
-    },
-    {
-      "id": "Beni_nati",
-      "title": "Beni nati",
-      "collection": "Altro",
-      "bomboniera_type": "",
-      "measures": "",
-      "description": "",
-      "price": 1,
-      "is_new": true,
-      "is_low_stock": false,
-      "fragrance_mode": "all",
-      "fragrances": [],
-      "color_mode": "all",
-      "colors": [],
-      "shapes": [],
-      "confetti_enabled": false,
-      "tag_enabled": false,
-      "pack_enabled": false,
-      "images": [],
-      "no_extras": true
     }
   ]
 }
