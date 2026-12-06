@@ -518,7 +518,7 @@
     const giftChoice = t.closest('[data-gift-amount]');
     if (giftChoice && isGiftCard(cur)) {
       giftCardAmountMode = giftChoice.dataset.giftAmount;
-      $('.gift-card-choice', pdBody).forEach(button => {
+      $$('.gift-card-choice', pdBody).forEach(button => {
         const active = button === giftChoice;
         button.setAttribute('aria-pressed', String(active));
         button.classList.toggle('selected', active);
