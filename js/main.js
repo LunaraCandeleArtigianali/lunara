@@ -269,7 +269,7 @@
         <img src="${esc(im[0])}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="400" height="500">
         ${im[1] ? `<img src="${esc(im[1])}" alt="" loading="lazy" decoding="async">` : ''}</div>
       <div class="pc-body"><h3>${esc(p.title)}</h3>
-        <div class="pc-foot"><span class="price">${fmt(p.price)}</span>
+        <div class="pc-foot"><span class="price">${isGiftCard(p) ? 'Da ' + fmt(10) : fmt(p.price)}</span>
           <div class="pc-quick" aria-label="Aggiunta rapida al carrello">
             <div class="pc-stepper">
               <button type="button" data-quick-action="minus" aria-label="Diminuisci quantità di ${esc(p.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -341,6 +341,7 @@
         return;
       }
       if (action === 'add') {
+        if (isGiftCard(product)) { openProduct(key); toast('Scegli prima l’importo della Gift Card'); return; }
         const qty = quickQty.get(key) ?? 0;
         if (qty < 1) { toast('Seleziona prima la quantità'); return; }
         addCardToCart(product, qty);
@@ -358,6 +359,8 @@
   /* ===== SCHEDA PRODOTTO ===== */
   const pd = $('#pd'), pdBody = $('#pd-body');
   let cur = null, gi = 0, lastFocus = null, curImgs = [];
+  const isGiftCard = p => p?.id === 'Candela_Gift_Card';
+  let giftCardAmount = 10;
   const newSel = () => ({ frag: null, col: null, confetti: null, tag: null, pack: null });
   let pdSel = newSel();
   // gruppi di scelta di un prodotto: fragranza e colore del prodotto + extra comuni
@@ -423,13 +426,21 @@
   const selectedProductPrice = (p, sel) => (Number(p?.price) || 0) + packExtraFor(p, sel);
   function updateProductPrice() {
     if (!cur || cur.name_candle) return;
+    if (isGiftCard(cur)) {
+      const mode = $('#gift-card-amount')?.value || '10';
+      const custom = Number($('#gift-card-custom')?.value);
+      giftCardAmount = mode === 'custom' ? custom : Number(mode);
+      const priceEl = $('#pd-price');
+      if (priceEl) priceEl.textContent = fmt(Number.isFinite(giftCardAmount) && giftCardAmount > 0 ? giftCardAmount : 0);
+      return;
+    }
     const extra = packExtraFor(cur, pdSel), extraEl = $('#pd-pack-extra');
     if (extraEl) { extraEl.hidden = !extra; extraEl.textContent = extra ? 'Scatola: +' + fmt(extra) : ''; }
     const priceEl = $('#pd-price'); if (priceEl) priceEl.textContent = fmt(selectedProductPrice(cur, pdSel));
   }
   function openProduct(k, push = true) {
     const p = products.find(x => keyOf(x) === k); if (!p) return;
-    cur = p; pdSel = newSel(); customCandleName = ''; curImgs = imgsOf(p); gi = 0; lastFocus = document.activeElement;
+    cur = p; pdSel = newSel(); giftCardAmount = 10; customCandleName = ''; curImgs = imgsOf(p); gi = 0; lastFocus = document.activeElement;
     trackEvent('view_item', { currency: 'EUR', value: Number(p.price) || 0, items: [gaItem(p)] });
     const badge = isTrue(p.is_new) ? '<span class="tag gold">Novità</span>' : isTrue(p.is_low_stock) ? '<span class="tag">⚠ Ultimi pezzi</span>' : '';
     const rec = shuffle(products.filter(x => keyOf(x) !== k && x.id !== p.id && (x.collection || '') === (p.collection || ''))).slice(0, 8);
@@ -446,11 +457,11 @@
         <div class="pd-flame" aria-hidden="true"><i class="halo"></i><svg class="flame" viewBox="0 0 40 76"><use href="#flame"/></svg></div>
         <div class="tags">${badge}${p.collection ? `<span class="pc-col">${esc(p.collection)}</span>` : ''}</div>
         <h1>${esc(p.title)}</h1>
-        <div class="pd-price"><span class="price" id="pd-price">${p.name_candle ? fmt(0) : fmt(p.price)}</span><span class="m">${esc(p.measures)}</span></div>
+        <div class="pd-price"><span class="price" id="pd-price">${p.name_candle ? fmt(0) : fmt(isGiftCard(p) ? 10 : p.price)}</span><span class="m">${isGiftCard(p) ? 'Buono regalo' : esc(p.measures)}</span></div>
         <p class="pd-pack-extra" id="pd-pack-extra" hidden></p>
         <span class="ship">🚚 Spedizione gratuita da 50€</span>
         <p class="pd-desc">${esc(p.description)}</p>
-        ${p.name_candle ? `<div class="pd-opts name-candle-box"><label for="name-candle-input">Scrivi il nome da comporre</label><input class="field" id="name-candle-input" type="text" maxlength="30" autocomplete="off" placeholder="Es. LUNA"><p class="pd-opt-hint">Una mini candela autonoma per ogni lettera. Gli spazi non si conteggiano.</p><div class="name-candle-total"><span id="name-candle-count">0 lettere</span><strong>${fmt(p.price)} / lettera</strong></div><div class="name-candle-preview-wrap"><div class="name-candle-preview-head"><span>ANTEPRIMA</span><small>Trascina per ruotare la candela · scegli la tonalità qui sotto</small></div><div class="name-candle-preview" id="name-candle-preview"><div class="name-candle-3d" id="name-candle-3d"></div><div class="name-candle-fallback" id="name-candle-fallback"><span class="name-candle-placeholder">Il tuo nome prenderà forma qui</span></div></div></div>${optBlock(p)}</div>` : optBlock(p)}
+        ${isGiftCard(p) ? `<div class="pd-opts"><div class="pd-opt"><label for="gift-card-amount">Scegli l’importo</label><select class="field" id="gift-card-amount"><option value="10">10 €</option><option value="25">25 €</option><option value="50">50 €</option><option value="100">100 €</option><option value="custom">Importo personalizzato</option></select></div><div class="pd-opt" id="gift-card-custom-wrap" hidden><label for="gift-card-custom">Importo personalizzato (€)</label><input class="field" id="gift-card-custom" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Inserisci importo"></div><p class="pd-opt-hint">Scegli uno dei tagli disponibili oppure inserisci un importo personalizzato da 1 € in su.</p></div>` : p.name_candle ? `<div class="pd-opts name-candle-box"><label for="name-candle-input">Scrivi il nome da comporre</label><input class="field" id="name-candle-input" type="text" maxlength="30" autocomplete="off" placeholder="Es. LUNA"><p class="pd-opt-hint">Una mini candela autonoma per ogni lettera. Gli spazi non si conteggiano.</p><div class="name-candle-total"><span id="name-candle-count">0 lettere</span><strong>${fmt(p.price)} / lettera</strong></div><div class="name-candle-preview-wrap"><div class="name-candle-preview-head"><span>ANTEPRIMA</span><small>Trascina per ruotare la candela · scegli la tonalità qui sotto</small></div><div class="name-candle-preview" id="name-candle-preview"><div class="name-candle-3d" id="name-candle-3d"></div><div class="name-candle-fallback" id="name-candle-fallback"><span class="name-candle-placeholder">Il tuo nome prenderà forma qui</span></div></div></div>${optBlock(p)}</div>` : optBlock(p)}
         <div class="pd-act">
           <button class="btn gold" id="pd-buy">Aggiungi al carrello</button>
           <button class="btn" id="pd-info">Chiedi informazioni</button>
@@ -490,7 +501,16 @@
     const count = $('#name-candle-count'); if (count) count.textContent = letters + (letters === 1 ? ' lettera' : ' lettere');
     const price = $('#pd-price'); if (price) price.textContent = fmt(letters * (Number(cur?.price) || 0));
   });
+  pdBody.addEventListener('input', e => {
+    if (e.target.id === 'gift-card-custom') updateProductPrice();
+  });
   pdBody.addEventListener('change', e => {
+    if (e.target.id === 'gift-card-amount') {
+      const wrap = $('#gift-card-custom-wrap');
+      if (wrap) wrap.hidden = e.target.value !== 'custom';
+      updateProductPrice();
+      return;
+    }
     const select = e.target.closest('.pd-select');
     if (select) {
       pdSel[select.dataset.k] = select.value || null;
@@ -581,7 +601,19 @@
   function addToCart() {
     if (!cur) return;
     let itemTitle = cur.title, itemPrice = selectedProductPrice(cur, pdSel);
-    if (cur.name_candle) {
+    if (isGiftCard(cur)) {
+      const mode = $('#gift-card-amount')?.value || '10';
+      const amount = mode === 'custom' ? Number($('#gift-card-custom')?.value) : Number(mode);
+      if (!Number.isFinite(amount) || amount < 1 || Math.round(amount * 100) !== amount * 100) {
+        toast('Inserisci un importo valido, da 1 € in su');
+        if (mode === 'custom') $('#gift-card-custom')?.focus();
+        return;
+      }
+      itemPrice = amount;
+      const amountLabel = money(amount);
+      cartItems.push({ id: cur.id || slug(cur.title), category: colOf(cur), title: cur.title + ' — ' + amountLabel, price: amount, options: [{ label: 'Importo Gift Card', value: amountLabel }], qty: 1 });
+      itemTitle = cur.title + ' — ' + amountLabel;
+    } else if (cur.name_candle) {
       const name = customCandleName.trim();
       const letters = [...name].filter(ch => ch.trim()).length;
       if (!letters) { toast('Scrivi prima il nome da comporre'); $('#name-candle-input')?.focus(); return; }
