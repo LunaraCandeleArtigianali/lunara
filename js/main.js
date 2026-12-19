@@ -99,7 +99,8 @@
     drawer.classList.toggle('open', open);
     drawer.setAttribute('aria-hidden', String(!open));
     burger.setAttribute('aria-expanded', String(open));
-    document.body.classList.toggle('lock', open);  }
+    document.body.classList.toggle('lock', open);
+  }
   burger.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('open')));
   $$('a', drawer).forEach(a => a.addEventListener('click', () => toggleDrawer(false)));
 
@@ -198,7 +199,8 @@
     const ensure = i => { const im = $('img', slides[(i + slides.length) % slides.length]); if (im && !im.src) im.src = im.dataset.src; };
     function goTo(i) {
       slides[idx].classList.remove('active'); dots[idx].classList.remove('active');
-      idx = (i + slides.length) % slides.length;      slides[idx].classList.add('active'); dots[idx].classList.add('active');
+      idx = (i + slides.length) % slides.length;
+      slides[idx].classList.add('active'); dots[idx].classList.add('active');
       ensure(idx); ensure(idx + 1);
     }
     const stop = () => { clearInterval(timer); timer = null; };
@@ -297,7 +299,8 @@
       ...items.filter(p => isTrue(p.is_new)),
       ...items.filter(p => !isTrue(p.is_new))
     ];
-    return ordered.map(p => card(p, counter.n++)).join('');  }
+    return ordered.map(p => card(p, counter.n++)).join('');
+  }
   function renderGrid() {
     const l = filtered();
     const counter = { n: 0 };
@@ -396,7 +399,8 @@
       return;
     }
     if (nameCandle3D) {
-      nameCandle3D.update(text, wax);      if (fallback) fallback.hidden = true;
+      nameCandle3D.update(text, wax);
+      if (fallback) fallback.hidden = true;
       return;
     }
     if (nameCandle3DLoading || !host) return;
@@ -495,7 +499,8 @@
     const preview = $('#name-candle-preview');
     const fallback = $('#name-candle-fallback');
     if (fallback) fallback.innerHTML = letters ? [...customCandleName].filter(ch => ch.trim()).map((ch, i) => '<span class="name-candle-letter" style="--letter-i:' + i + '">' + esc(ch) + '</span>').join('') : '<span class="name-candle-placeholder">Il tuo nome prenderà forma qui</span>';
-    updateNameCandlePreview();    const count = $('#name-candle-count'); if (count) count.textContent = letters + (letters === 1 ? ' lettera' : ' lettere');
+    updateNameCandlePreview();
+    const count = $('#name-candle-count'); if (count) count.textContent = letters + (letters === 1 ? ' lettera' : ' lettere');
     const price = $('#pd-price'); if (price) price.textContent = fmt(letters * (Number(cur?.price) || 0));
   });
   pdBody.addEventListener('input', e => {
@@ -594,7 +599,8 @@
       <dl>${item.options.map(o => `<div><dt>${esc(o.label)}</dt><dd>${esc(o.value)}</dd></div>`).join('')}</dl>
       <div class="cart-line-bottom"><div class="cart-qty"><button type="button" data-cart-qty="-1" data-cart-index="${i}">−</button><span>${item.qty}</span><button type="button" data-cart-qty="1" data-cart-index="${i}">+</button></div><strong>${money(item.price * item.qty)}</strong></div></article>`).join('') : '<p class="cart-empty">Il carrello è vuoto. Aggiungi le tue candele dal catalogo.</p>';
     const total = cartItems.reduce((n, item) => n + item.price * item.qty, 0);
-    $('#cart-total').textContent = money(total);    $('#cart-checkout').disabled = !cartItems.length;
+    $('#cart-total').textContent = money(total);
+    $('#cart-checkout').disabled = !cartItems.length;
   }
   function addCardToCart(product, qty) {
     cartItems.push({ id: product.id || slug(product.title), category: colOf(product), title: product.title, price: Number(product.price) || 0, options: cartOptions(product, newSel()), qty });
@@ -693,7 +699,8 @@
   $('#b-tt').addEventListener('click', () => { open(TT, '_blank', 'noopener'); closeBuy(); });
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (buy.classList.contains('open')) closeBuy(); else if (pd.classList.contains('open')) closeProduct(false); else toggleDrawer(false); }
-    if (pd.classList.contains('open') && !buy.classList.contains('open') && curImgs.length > 1) {      if (e.key === 'ArrowLeft') gal(gi - 1); if (e.key === 'ArrowRight') gal(gi + 1);
+    if (pd.classList.contains('open') && !buy.classList.contains('open') && curImgs.length > 1) {
+      if (e.key === 'ArrowLeft') gal(gi - 1); if (e.key === 'ArrowRight') gal(gi + 1);
     }
   });
 
@@ -792,7 +799,8 @@
       const note = $('#cfg-note').value.trim();
       $('#cfg-wa').href = waLink(['Ciao Lunara! Vorrei richiedere una candela personalizzata.', '',
         `Creazione: ${sel.base?.title || NONE}`, `Fragranza: ${sel.frag || NONE}`, `Colore: ${sel.col || NONE}`,
-        ...EXTRAS.map(e => `${e.t}: ${sel[e.key] || NONE}`),        ...(note ? ['', `Note: ${note}`] : [])].join('\n'));
+        ...EXTRAS.map(e => `${e.t}: ${sel[e.key] || NONE}`),
+        ...(note ? ['', `Note: ${note}`] : [])].join('\n'));
     }
     function go(n) {
       step = Math.max(0, Math.min(panes.length - 1, n));
