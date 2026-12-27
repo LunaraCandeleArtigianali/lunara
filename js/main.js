@@ -38,7 +38,7 @@
   });
   const trackOption = (product, key, value) => {
     if (!product || !value) return;
-    const labels = { frag: 'Fragranza', col: 'Colore', confetti: 'Confetti', tag: 'Tag personalizzato', pack: 'Confezione' };
+    const labels = { base: 'Creazione', frag: 'Fragranza', col: 'Colore', confetti: 'Confetti', tag: 'Tag personalizzato', pack: 'Confezione' };
     trackEvent('product_option_select', {
       item_id: String(product.id || slug(product.title)),
       item_name: String(product.title || ''),
@@ -730,7 +730,7 @@
     const advance = () => setTimeout(() => { if (step <= LAST_PICK) go(step + 1); }, 380);
     const pick = key => e => {
       const b = e.target.closest('[data-i]'); if (!b) return;
-      if (key === 'base') { sel.base = viewList[+b.dataset.i]; sel.frag = sel.col = sel.confetti = sel.tag = sel.pack = null; renderOpts(); }
+      if (key === 'base') { sel.base = viewList[+b.dataset.i]; sel.frag = sel.col = sel.confetti = sel.tag = sel.pack = null; renderOpts(); trackOption(sel.base, 'base', sel.base?.title); }
       else {
         sel[key] = optsOf(sel.base, key === 'frag' ? 'fragrances' : 'colors')[+b.dataset.i];
         trackOption(sel.base, key, sel[key]);
@@ -749,6 +749,9 @@
       paint();
     });
     $('#cfg-note').addEventListener('input', paint);
+    $('#cfg-wa').addEventListener('click', () => {
+      if (sel.base) trackEvent('custom_candle_request', { currency: 'EUR', value: Number(sel.base.price) || 0, items: [gaItem(sel.base)] });
+    });
     stepBtns.forEach(b => b.addEventListener('click', () => go(+b.dataset.s)));
     $('#atl-next').addEventListener('click', () => go(step + 1));
     $('#atl-prev').addEventListener('click', () => go(step - 1));
