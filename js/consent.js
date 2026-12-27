@@ -33,10 +33,10 @@
   panel.setAttribute('aria-describedby', 'cookie-consent-description');
   panel.innerHTML = `
     <h2 id="cookie-consent-title">La tua privacy conta</h2>
-    <p id="cookie-consent-description">Lunara utilizza statistiche per capire come viene usato il sito e migliorarlo. Le statistiche Google Analytics restano disattivate finché non scegli di abilitarle. Puoi cambiare idea in qualsiasi momento. <a href="privacy.html">Informativa privacy</a>.</p>
+    <p id="cookie-consent-description">Ambiente di sviluppo: puoi abilitare il tracciamento locale per verificare gli eventi del sito. Nessun dato viene inviato a Google Analytics o alla proprietà di produzione. <a href="privacy.html">Informativa privacy</a>.</p>
     <div class="cookie-consent__actions">
-      <button class="cookie-consent__button cookie-consent__button--primary" type="button" data-consent="granted">Accetta statistiche</button>
-      <button class="cookie-consent__button" type="button" data-consent="denied">Rifiuta statistiche</button>
+      <button class="cookie-consent__button cookie-consent__button--primary" type="button" data-consent="granted">Abilita test statistiche</button>
+      <button class="cookie-consent__button" type="button" data-consent="denied">Disabilita test statistiche</button>
     </div>`;
   document.body.appendChild(panel);
 
