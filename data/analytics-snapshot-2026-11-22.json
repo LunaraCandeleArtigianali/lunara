@@ -1,0 +1,69 @@
+{
+  "source": "Google Analytics 4 via Windsor.ai",
+  "capturedAt": "2026-11-22",
+  "period": {
+    "start": "2026-11-16",
+    "end": "2026-11-21",
+    "label": "16–21 novembre 2026"
+  },
+  "summary": {
+    "activeUsers": 12,
+    "sessions": 34
+  },
+  "events": {
+    "view_item": 70,
+    "add_to_cart": 7,
+    "view_cart": 5,
+    "whatsapp_order_start": 2,
+    "purchase": 0
+  },
+  "channels": [
+    {
+      "name": "Direct",
+      "sessions": 25
+    },
+    {
+      "name": "Organic Search",
+      "sessions": 5
+    },
+    {
+      "name": "Organic Social",
+      "sessions": 3
+    },
+    {
+      "name": "Referral",
+      "sessions": 1
+    }
+  ],
+  "products": [
+    {
+      "name": "Big Teddy",
+      "views": 6
+    },
+    {
+      "name": "Ghirlanda",
+      "views": 6
+    },
+    {
+      "name": "Palla Natale",
+      "views": 6
+    },
+    {
+      "name": "Alberello Baby",
+      "views": 4
+    },
+    {
+      "name": "Schiaccianoci",
+      "views": 4
+    },
+    {
+      "name": "Alberello",
+      "views": 4
+    },
+    {
+      "name": "Fiore di loto",
+      "views": 4
+    }
+  ],
+  "note": "Snapshot storico originale conservato prima della sostituzione della dashboard statica. I dati non rappresentano le prestazioni attuali."
+}
