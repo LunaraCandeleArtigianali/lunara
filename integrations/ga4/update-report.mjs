@@ -40,6 +40,8 @@ const payload = {
   options, optionsAvailable, optionsNote,
   note: 'whatsapp_order_start misura l’avvio del contatto su WhatsApp, non un acquisto concluso.'
 };
-fs.mkdirSync('data', { recursive: true });
-fs.writeFileSync('data/analytics-summary.json', JSON.stringify(payload, null, 2) + '\n');
+const outputDir = new URL('../../data/', import.meta.url);
+const outputFile = new URL('../../data/analytics-summary.json', import.meta.url);
+fs.mkdirSync(outputDir, { recursive: true });
+fs.writeFileSync(outputFile, JSON.stringify(payload, null, 2) + '\n');
 console.log('Report GA4 generato: ' + payload.summary.activeUsers + ' utenti, ' + payload.summary.sessions + ' sessioni.');
