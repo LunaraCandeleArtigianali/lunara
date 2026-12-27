@@ -1,0 +1,13 @@
+{
+  "updatedAt": null,
+  "summary": {
+    "activeUsers": 0,
+    "sessions": 0
+  },
+  "events": {},
+  "products": [],
+  "channels": [],
+  "options": [],
+  "optionsAvailable": false,
+  "optionsNote": "In attesa della prima interrogazione automatica di GA4."
+}
