@@ -1,0 +1,11 @@
+{
+  "name": "lunara-ga4-report",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "report": "node update-report.mjs"
+  },
+  "dependencies": {
+    "@google-analytics/data": "^5.1.0"
+  }
+}
