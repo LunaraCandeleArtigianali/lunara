@@ -1,6 +1,6 @@
 # Report Analytics Lunara (DEV)
 
-Il report legge Google Analytics 4 tramite la Data API e genera `data/analytics-summary.json`.
+Il report legge Google Analytics 4 tramite la Data API e genera `data/analytics-summary.json`. Lo snapshot originale del 16–21 novembre 2026 è conservato separatamente in `data/analytics-snapshot-2026-11-22.json`.
 La dashboard `admin/analytics.html` legge esclusivamente questo file statico: nessuna credenziale Google viene esposta nel browser.
 
 ## Attivazione report automatici
