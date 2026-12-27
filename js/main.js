@@ -9,6 +9,13 @@
      Numero WhatsApp e social sono in js/config.js; le opzioni del catalogo sono in archivi separati in data/. */
   const CFG = window.LUNARA_CONFIG;
   const WHATSAPP = CFG.whatsapp, IG = CFG.instagram, TT = CFG.tiktok;
+  const analyticsAllowed = () => {
+    try { return localStorage.getItem('lunara_analytics_consent') === 'granted'; } catch (_) { return false; }
+  };
+  const trackEvent = (name, params = {}) => {
+    if (!analyticsAllowed() || typeof window.gtag !== 'function') return;
+    window.gtag('event', name, params);
+  };
   const PLACEHOLDER = 'assets/images/placeholder.jpeg';
   let products = [];
 
@@ -22,6 +29,23 @@
   let OPTS = { collections: [], types: [], colors: [], fragrances: [] };
   const hexOf = n => { const k = String(n ?? '').trim().toLowerCase(); return ((OPTS.colors || []).find(c => String(c.name).trim().toLowerCase() === k) || {}).hex || null; };
   const colOf = p => (p.collection || '').trim() || 'Altro';
+  const gaItem = (p, quantity = 1, price = p?.price) => ({
+    item_id: String(p?.id || slug(p?.title)),
+    item_name: String(p?.title || ''),
+    item_category: colOf(p),
+    price: Number(price) || 0,
+    quantity
+  });
+  const trackOption = (product, key, value) => {
+    if (!product || !value) return;
+    const labels = { frag: 'Fragranza', col: 'Colore', confetti: 'Confetti', tag: 'Tag personalizzato', pack: 'Confezione' };
+    trackEvent('product_option_select', {
+      item_id: String(product.id || slug(product.title)),
+      item_name: String(product.title || ''),
+      option_name: labels[key] || key,
+      option_value: String(value)
+    });
+  };
   const isBomb = c => String(c).toLowerCase() === 'bomboniere';
   // scelte extra di ogni candela (oltre a fragranza e colore)
   const EXTRAS = [
@@ -282,6 +306,10 @@
     watch(grid);
   }
   search.addEventListener('input', renderGrid);
+  search.addEventListener('change', () => {
+    const term = search.value.trim();
+    if (term) trackEvent('view_search_results', { search_term: term });
+  });
   sort.addEventListener('change', renderGrid);
   const openFromEl = el => { const c = el.closest('.pc'); if (c) openProduct(c.dataset.k); };
   grid.addEventListener('click', e => {
@@ -380,6 +408,8 @@
   function openProduct(k, push = true) {
     const p = products.find(x => keyOf(x) === k); if (!p) return;
     cur = p; pdSel = newSel(); customCandleName = ''; curImgs = imgsOf(p); gi = 0; lastFocus = document.activeElement;
+    trackEvent('select_item', { item_list_name: 'Catalogo', items: [gaItem(p)] });
+    trackEvent('view_item', { currency: 'EUR', value: Number(p.price) || 0, items: [gaItem(p)] });
     const badge = isTrue(p.is_new) ? '<span class="tag gold">Novità</span>' : isTrue(p.is_low_stock) ? '<span class="tag">⚠ Ultimi pezzi</span>' : '';
     const rec = shuffle(products.filter(x => keyOf(x) !== k && x.id !== p.id && (x.collection || '') === (p.collection || ''))).slice(0, 8);
     const rec2 = rec.length ? rec : shuffle(products.filter(x => x.id !== p.id)).slice(0, 8);
@@ -442,6 +472,7 @@
     const select = e.target.closest('.pd-select');
     if (select) {
       pdSel[select.dataset.k] = select.value || null;
+      trackOption(cur, select.dataset.k, pdSel[select.dataset.k]);
       if (cur?.name_candle) updateNameCandlePreview();
     }
   });
@@ -454,7 +485,7 @@
     if (chipB) {
       const g = chipB.parentElement, key = g.dataset.k, was = chipB.getAttribute('aria-checked') === 'true';
       $$('.pd-chip', g).forEach(x => x.setAttribute('aria-checked', 'false'));
-      pdSel[key] = was ? null : chipB.dataset.v; if (!was) chipB.setAttribute('aria-checked', 'true');
+      pdSel[key] = was ? null : chipB.dataset.v; if (!was) { chipB.setAttribute('aria-checked', 'true'); trackOption(cur, key, pdSel[key]); }
       return;
     }
     if (t.closest('#pd-buy')) return addToCart();
@@ -518,6 +549,7 @@
   }
   function addCardToCart(product, qty) {
     cartItems.push({ title: product.title, price: Number(product.price) || 0, options: cartOptions(product, newSel()), qty });
+    trackEvent('add_to_cart', { currency: 'EUR', value: (Number(product.price) || 0) * qty, items: [gaItem(product, qty)] });
     renderCart();
     toast(qty === 1 ? 'Aggiunta al carrello' : `${qty} aggiunte al carrello`);
   }
@@ -530,18 +562,31 @@
       const options = [...cartOptions(cur, pdSel), { label: 'Nome', value: name }, { label: 'Quantità', value: letters + ' lettere × ' + fmt(cur.price) + ' cad.' }];
       cartItems.push({ title: cur.title + ' — ' + name, price: (Number(cur.price) || 0) * letters, options, qty: 1 });
     } else cartItems.push({ title: cur.title, price: Number(cur.price) || 0, options: cartOptions(cur, pdSel), qty: 1 });
+    trackEvent('add_to_cart', { currency: 'EUR', value: (Number(cur.price) || 0) * (cur.name_candle ? [...customCandleName.trim()].filter(ch => ch.trim()).length : 1), items: [gaItem(cur, 1, Number(cur.price) || 0)] });
     renderCart(); toast('Aggiunta al carrello');
   }
-  function openCart() { cartRoot.classList.add('open'); cartRoot.setAttribute('aria-hidden', 'false'); document.body.classList.add('lock'); }
+  function openCart() {
+    if (cartItems.length) trackEvent('view_cart', { currency: 'EUR', value: cartItems.reduce((n, item) => n + item.price * item.qty, 0), items: cartItems.map(item => ({ item_name: item.title, price: item.price, quantity: item.qty })) });
+    cartRoot.classList.add('open'); cartRoot.setAttribute('aria-hidden', 'false'); document.body.classList.add('lock'); }
   function closeCart() { cartRoot.classList.remove('open'); cartRoot.setAttribute('aria-hidden', 'true'); document.body.classList.remove('lock'); }
   $('#cart-open').addEventListener('click', openCart);
   $('#cart-close').addEventListener('click', closeCart);
   cartRoot.addEventListener('click', e => { if (e.target === cartRoot) closeCart(); });
   $('#cart-items').addEventListener('click', e => {
     const remove = e.target.closest('[data-cart-remove]');
-    if (remove) { cartItems.splice(+remove.dataset.cartRemove, 1); renderCart(); return; }
+    if (remove) {
+      const item = cartItems[+remove.dataset.cartRemove];
+      if (item) trackEvent('remove_from_cart', { currency: 'EUR', value: item.price * item.qty, items: [{ item_name: item.title, price: item.price, quantity: item.qty }] });
+      cartItems.splice(+remove.dataset.cartRemove, 1); renderCart(); return;
+    }
     const qty = e.target.closest('[data-cart-qty]');
-    if (qty) { const i = +qty.dataset.cartIndex; cartItems[i].qty += +qty.dataset.cartQty; if (cartItems[i].qty <= 0) cartItems.splice(i, 1); renderCart(); }
+    if (qty) {
+      const i = +qty.dataset.cartIndex, item = cartItems[i], delta = +qty.dataset.cartQty;
+      if (item) trackEvent(delta > 0 ? 'add_to_cart' : 'remove_from_cart', { currency: 'EUR', value: item.price, items: [{ item_name: item.title, price: item.price, quantity: 1 }] });
+      if (item) item.qty += delta;
+      if (item && item.qty <= 0) cartItems.splice(i, 1);
+      renderCart();
+    }
   });
   $('#cart-checkout').addEventListener('click', () => {
     if (!cartItems.length) return;
@@ -552,6 +597,7 @@
       lines.push('');
     });
     const total = cartItems.reduce((n, item) => n + item.price * item.qty, 0);
+    trackEvent('whatsapp_order_start', { currency: 'EUR', value: total, items: cartItems.map(item => ({ item_name: item.title, price: item.price, quantity: item.qty })) });
     lines.push(`TOTALE PRODOTTI: ${money(total)}`);
     const note = $('#cart-note').value.trim();
     if (note) lines.push('', `Note: ${note}`);
@@ -565,7 +611,9 @@
   function closeBuy() { buy.classList.remove('open'); buy.setAttribute('aria-hidden', 'true'); }
   $('#buy-x').addEventListener('click', closeBuy);
   buy.addEventListener('click', e => { if (e.target === buy) closeBuy(); });
-  $('#b-wa').addEventListener('click', () => { open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Ciao! Vorrei acquistare: ' + (cur?.title || '') + (selText() ? '\n' + selText() : ''))}`, '_blank', 'noopener'); closeBuy(); });
+  $('#b-wa').addEventListener('click', () => {
+    if (cur) trackEvent('whatsapp_product_contact', { currency: 'EUR', value: Number(cur.price) || 0, items: [gaItem(cur)] });
+    open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Ciao! Vorrei acquistare: ' + (cur?.title || '') + (selText() ? '\n' + selText() : ''))}`, '_blank', 'noopener'); closeBuy(); });
   $('#b-ig').addEventListener('click', () => { open(IG, '_blank', 'noopener'); closeBuy(); });
   $('#b-tt').addEventListener('click', () => { open(TT, '_blank', 'noopener'); closeBuy(); });
   addEventListener('keydown', e => {
@@ -682,7 +730,10 @@
     const pick = key => e => {
       const b = e.target.closest('[data-i]'); if (!b) return;
       if (key === 'base') { sel.base = viewList[+b.dataset.i]; sel.frag = sel.col = sel.confetti = sel.tag = sel.pack = null; renderOpts(); }
-      else sel[key] = optsOf(sel.base, key === 'frag' ? 'fragrances' : 'colors')[+b.dataset.i];
+      else {
+        sel[key] = optsOf(sel.base, key === 'frag' ? 'fragrances' : 'colors')[+b.dataset.i];
+        trackOption(sel.base, key, sel[key]);
+      }
       paint(); advance();
     };
     $('#cfg-cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (b) showGroup(b.dataset.c); });
@@ -692,7 +743,9 @@
     $('#cfg-col').addEventListener('click', pick('col'));
     $('#cfg-ext').addEventListener('click', e => {
       const c = e.target.closest('.pd-chip'); if (!c) return;
-      const k = c.parentElement.dataset.k; sel[k] = sel[k] === c.dataset.v ? null : c.dataset.v; paint();
+      const k = c.parentElement.dataset.k; sel[k] = sel[k] === c.dataset.v ? null : c.dataset.v;
+      if (sel[k]) trackOption(sel.base, k, sel[k]);
+      paint();
     });
     $('#cfg-note').addEventListener('input', paint);
     stepBtns.forEach(b => b.addEventListener('click', () => go(+b.dataset.s)));
