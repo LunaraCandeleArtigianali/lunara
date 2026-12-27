@@ -22,7 +22,7 @@ In GA4 → Amministrazione → Definizioni personalizzate, crea due dimensioni e
 - Nome parametro `option_name`, nome visualizzato `Nome opzione`.
 - Nome parametro `option_value`, nome visualizzato `Valore opzione`.
 
-La raccolta delle scelte è subordinata al consenso alle statistiche. Non vengono inviati i testi liberi inseriti dagli utenti.
+La raccolta delle scelte è subordinata al consenso locale alle statistiche di test. In DEV gli eventi vengono accodati solo nel dataLayer locale e non inviati a Google; il report API legge la proprietà GA4 ufficiale di Lunara. Non vengono inviati testi liberi inseriti dagli utenti.
 
 ## Limiti di interpretazione
 
