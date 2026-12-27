@@ -14,6 +14,8 @@ La dashboard `admin/analytics.html` legge esclusivamente questo file statico: ne
 
 Il workflow aggiorna il JSON su `dev` e avvia il deployment Pages. Non modifica `master`.
 
+**Nota sull’attivazione:** GitHub esegue le pianificazioni solo per workflow presenti nel branch predefinito del repository. Questa copia è preparata su `dev` per il collaudo; dopo la validazione servirà installare il solo file workflow anche su `master` (senza modificare il sito di produzione) per attivare pianificazione e avvio manuale.
+
 ## Dimensioni personalizzate per le preferenze
 
 In GA4 → Amministrazione → Definizioni personalizzate, crea due dimensioni evento:
