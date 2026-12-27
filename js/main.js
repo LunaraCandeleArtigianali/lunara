@@ -42,6 +42,7 @@
     trackEvent('product_option_select', {
       item_id: String(product.id || slug(product.title)),
       item_name: String(product.title || ''),
+      items: [gaItem(product)],
       option_name: labels[key] || key,
       option_value: String(value)
     });
