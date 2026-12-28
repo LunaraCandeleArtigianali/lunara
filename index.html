@@ -37,7 +37,15 @@
     }
   } catch (_) {}
 </script>
-<!-- In dev il dataLayer resta locale: nessun evento viene inviato alla proprietà GA4 di produzione. -->
+<!-- Google Tag Manager: proprietà condivisa; le visite DEV sono distinguibili dal percorso /dev/ -->
+<script>
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-TJ6N7FT5');
+</script>
+<!-- End Google Tag Manager -->
 <link rel="stylesheet" href="css/consent.css">
 <script src="js/consent.js?v=20261227-dev-local" defer></script>
 
