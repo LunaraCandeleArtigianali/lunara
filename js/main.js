@@ -14,7 +14,8 @@
   };
   const trackEvent = (name, params = {}) => {
     if (!analyticsAllowed() || typeof window.gtag !== 'function') return;
-    window.gtag('event', name, params);
+    // Parametro esplicito per distinguere i test DEV nei report della proprietà condivisa.
+    window.gtag('event', name, { ...params, lunara_environment: 'development' });
   };
   const PLACEHOLDER = 'assets/images/placeholder.jpeg';
   let products = [];
